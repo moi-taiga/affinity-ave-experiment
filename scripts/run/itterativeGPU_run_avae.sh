@@ -9,13 +9,13 @@ echo working directory set to: `pwd`
 
 
 # Define arrays for the parameters
-limits=(244500)                         # values for --limit
-betas=(0.001 0.005)                                     # values for --beta
+limits=(76665)                         # values for --limit
+betas=(0.005)                                     # values for --beta
 depths=(3 4)                                    # values for --depth
 channels=(256 512)                        # values for --channels
-latent_dims=(64 128)                 # values for --latent_dims
+latent_dims=(16 32 64)                 # values for --latent_dims
 lrs=(0.00025)                          # values for --learning
-batch=(64)                                       # values for --batch
+batch=(128)                                       # values for --batch
 epochs=(120)                                      # values for --epochs
 
 
