@@ -4,14 +4,17 @@
 # results directory
 results/
 
-# input arrays
+# input arrays and clas list
 input_arrays/
+class_lst.csv
 
 # data and data processing figurea
 data/
 
 # slurm output files
 slurm_outputs/
+
+
 
 
 ######## Generic Python.gitignore ########
