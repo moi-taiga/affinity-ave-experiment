@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import os  # Added to handle file path operations
 
-def downsample_h5ad(input_file, n_cells=6000, celltype_key="cell_type"):
+def downsample_h5ad(input_file, n_cells=100000, celltype_key="cell_type"):
     """
     Downsample an .h5ad file to a specified number of cells, ensuring even representation of cell types.
 
