@@ -1,12 +1,17 @@
 import scanpy as sc
 import numpy as np
+import pandas as pd
 
 def balance_classes(adata, class_key):
+
+    # print shape 
+    print(adata.shape)
+
     # remove cells of class "other" from adata
     adata = adata[adata.obs[class_key] != 'other'].copy()
 
-    # get the counts of each class
-    print(adata.obs[class_key].value_counts())
+    with pd.option_context('display.max_rows', None):  # Temporarily allow unlimited rows
+        print(adata.obs[class_key].value_counts())
 
     # reduce the number of cells in each class to the minimum count
     min_count = adata.obs[class_key].value_counts().min()
@@ -22,14 +27,17 @@ def balance_classes(adata, class_key):
     print("Balanced class counts:")
     print(adata_balanced.obs[class_key].value_counts())
 
+    # print shape
+    print("Balanced adata shape:", adata_balanced.shape)
+
     return adata_balanced
 
 if __name__ == "__main__":
 
     #adata_path =
     #class_key = "celltype_level_1"
-    adata_path = "/mainfs/ddnb/affinity/experiments/affinity-ave-experiment/data/age/immuneAge.h5ad"
-    class_key = "Gross_annotation"
+    adata_path = "/iridisfs/ddnb/affinity/experiments/affinity-ave-experiment/data/tabulaSapiens_qc.h5ad"
+    class_key = "cell_type"
 
     adata = sc.read_h5ad(adata_path)
     adata_balanced = balance_classes(adata, class_key)
