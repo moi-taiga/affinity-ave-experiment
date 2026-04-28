@@ -62,6 +62,8 @@ echo "Starting affinity-vae-omics script with parameters: beta=${beta}, depth=${
 # run the affinity-vae-omics script.
 python /iridisfs/ddnb/affinity/affinity-vae-omics/run.py \
     --config_file /iridisfs/ddnb/affinity/experiments/affinity-ave-experiment/config.yml \
+    --datapath /iridisfs/ddnb/affinity/experiments/affinity-ave-experiment/input_arrays \
+    --classes /iridisfs/ddnb/affinity/experiments/affinity-ave-experiment/class_lst.csv \
     --new_out \
     --beta ${beta} \
     --depth ${depth} \
