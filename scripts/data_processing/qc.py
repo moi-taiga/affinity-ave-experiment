@@ -56,7 +56,7 @@ plt.title('Distribution of Cells per Gene')
 plt.axvline(x=4, color='red', linestyle='--', label='Suggested cutoff: 4 cells')
 plt.legend()
 plt.tight_layout()
-plt.savefig(f"{fig_dir}/qc_cells_per_gene2.png")
+plt.savefig(f"{fig_dir}/qc_cells_per_gene.png")
 plt.close()
 
 # High-resolution plot near x=0 for cells per gene
@@ -160,9 +160,9 @@ print(f"Number of cells after QC and normalization: {adata.n_obs}")
 print("Cell type distribution after QC and normalization:")
 print(adata.obs['cell_type'].value_counts())
 
-# remove celltype with fewer than 00 cells
+# remove celltype with fewer than 100 cells
 celltype_counts = adata.obs['cell_type'].value_counts()
-celltypes_to_keep = celltype_counts[celltype_counts >= 00].index
+celltypes_to_keep = celltype_counts[celltype_counts >= 100].index
 adata = adata[adata.obs['cell_type'].isin(celltypes_to_keep), :]
 
 # #plot the number of cell per celltype 
