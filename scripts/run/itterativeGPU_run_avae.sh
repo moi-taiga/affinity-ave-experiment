@@ -9,19 +9,20 @@ echo working directory set to: `pwd`
 
 
 # Define arrays for the parameters
-limits=(76665)                         # values for --limit
+limits=(20000)                         # values for --limit
 betas=(0.005)                                     # values for --beta
-depths=(3 4)                                    # values for --depth
-channels=(256 512)                        # values for --channels
-latent_dims=(16 32 64)                 # values for --latent_dims
+depths=(4)                                    # values for --depth
+channels=(512)                        # values for --channels
+latent_dims=(16)                 # values for --latent_dims
 lrs=(0.00025)                          # values for --learning
-batch=(128)                                       # values for --batch
+batch=(256)                                       # values for --batch
 epochs=(120)                                      # values for --epochs
+gamma=(0 0.001 0.005 0.01 0.05 0.1)                        # values for --affinity
 
 
 
 # Print the number of jobs to be submitted
-echo "Number of jobs to be submitted: $((${#betas[@]} * ${#depths[@]} * ${#channels[@]} * ${#latent_dims[@]} * ${#limits[@]} * ${#batch[@]} * ${#epochs[@]} * ${#lrs[@]}))"
+echo "Number of jobs to be submitted: $((${#betas[@]} * ${#depths[@]} * ${#channels[@]} * ${#latent_dims[@]} * ${#limits[@]} * ${#batch[@]} * ${#epochs[@]} * ${#lrs[@]} * ${#gamma[@]}))"
 
 
 # Iterate through the combinations of parameters
@@ -33,18 +34,19 @@ for beta in "${betas[@]}"; do
                     for b in "${batch[@]}"; do
                         for epoch in "${epochs[@]}"; do
                             for lr in "${lrs[@]}"; do
-                                # Construct a unique job name for each combination
-                                job_name="avae_b_${beta}_dep_${depth}_chan_${channel}_lat_${latent_dim}_lim_${limit}_batch_${b}_ep_${epoch}_lr_${lr}"
-                                
-                                # Submit the job with the current combination of parameters
-                                sbatch <<- EOF
+                                for aff in "${gamma[@]}"; do
+                                    # Construct a unique job name for each combination
+                                    job_name="avae_b_${beta}_dep_${depth}_chan_${channel}_lat_${latent_dim}_lim_${limit}_batch_${b}_ep_${epoch}_lr_${lr}_aff_${aff}"
+                                    
+                                    # Submit the job with the current combination of parameters
+                                    sbatch <<- EOF
 #!/bin/bash
 #SBATCH --job-name=${job_name}
 #SBATCH --partition=scavenger_l4
 #SBATCH --nodes=1
 #SBATCH --gres=gpu:1 
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=6
+#SBATCH --mem=16G
 #SBATCH --time=10:00:00
 #SBATCH --mail-type=NONE
 #SBATCH --mail-user=mtn1n22@soton.ac.uk
@@ -57,13 +59,14 @@ source activate affinity
 echo "conda environment \" "$CONDA_DEFAULT_ENV" \" is active."
 
 # print starting message
-echo "Starting affinity-vae-omics script with parameters: beta=${beta}, depth=${depth}, channels=${channel}, latent_dims=${latent_dim}, limit=${limit}, batch=${b}, epochs=${epoch}, lr=${lr}...."
+echo "Starting affinity-vae-omics script with parameters: beta=${beta}, depth=${depth}, channels=${channel}, latent_dims=${latent_dim}, limit=${limit}, batch=${b}, epochs=${epoch}, lr=${lr}, gamma=${aff}...."
 
 # run the affinity-vae-omics script.
 python /iridisfs/ddnb/affinity/affinity-vae-omics/run.py \
     --config_file /iridisfs/ddnb/affinity/experiments/affinity-ave-experiment/config.yml \
     --datapath /iridisfs/ddnb/affinity/experiments/affinity-ave-experiment/input_arrays \
     --classes /iridisfs/ddnb/affinity/experiments/affinity-ave-experiment/class_lst.csv \
+    --affinity /iridisfs/ddnb/affinity/experiments/affinity-ave-experiment/affinity_tf.csv \
     --new_out \
     --beta ${beta} \
     --depth ${depth} \
@@ -73,8 +76,10 @@ python /iridisfs/ddnb/affinity/affinity-vae-omics/run.py \
     --batch ${b} \
     --epochs ${epoch} \
     --learning ${lr} \
+    --gamma ${aff} \
     --gpu
 EOF
+                                done
                             done
                         done
                     done
